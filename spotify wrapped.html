@@ -1,0 +1,954 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101010">
+<title>Spotify Wrapped 2026</title>
+
+<style>
+:root {
+  --bg:#101010;
+  --green:#1ed760;
+  --pink:#ff6b9d;
+  --purple:#7655e9;
+  --yellow:#f7d64a;
+  --white:#fff;
+}
+
+* {
+  box-sizing:border-box;
+}
+
+html,body {
+  margin:0;
+  width:100%;
+  min-height:100%;
+  font-family:Arial,Helvetica,sans-serif;
+  background:var(--bg);
+  color:white;
+}
+
+body {
+  overflow:hidden;
+}
+
+button,input {
+  font:inherit;
+}
+
+button {
+  cursor:pointer;
+}
+
+#app {
+  width:100%;
+  height:100dvh;
+  overflow:hidden;
+}
+
+.screen {
+  width:100%;
+  height:100%;
+  display:none;
+  overflow-y:auto;
+  overflow-x:hidden;
+  position:relative;
+  padding:35px 6vw;
+  scrollbar-width:thin;
+}
+
+.screen.active {
+  display:flex;
+  flex-direction:column;
+  animation:appear .45s ease;
+}
+
+@keyframes appear {
+  from {opacity:0;transform:translateY(15px)}
+  to {opacity:1;transform:translateY(0)}
+}
+
+.center {
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+}
+
+.setup {
+  background:
+    radial-gradient(ellipse at 15% 15%,#244a2d 0,transparent 40%),
+    radial-gradient(ellipse at 90% 90%,#48205b 0,transparent 40%),
+    #101010;
+}
+
+.logo {
+  font-weight:900;
+  letter-spacing:-3px;
+  font-size:clamp(35px,7vw,65px);
+}
+
+.logo span {
+  color:var(--green);
+}
+
+.subtitle {
+  color:#b9b9b9;
+  line-height:1.7;
+}
+
+.panel {
+  background:#202020;
+  border:1px solid #ffffff16;
+  padding:25px;
+  border-radius:22px;
+  width:min(100%,470px);
+  text-align:left;
+  margin-top:25px;
+}
+
+.field {
+  margin-bottom:17px;
+}
+
+.field label {
+  display:block;
+  font-size:12px;
+  color:#bbb;
+  margin-bottom:8px;
+}
+
+.field input {
+  width:100%;
+  padding:14px;
+  background:#303030;
+  border:1px solid #444;
+  color:white;
+  border-radius:10px;
+  outline:none;
+}
+
+.field input:focus {
+  border-color:var(--green);
+}
+
+.btn {
+  border:0;
+  border-radius:40px;
+  padding:14px 22px;
+  font-weight:800;
+  transition:.2s;
+}
+
+.btn:hover {
+  transform:scale(1.04);
+}
+
+.primary {
+  background:var(--green);
+  color:#101010;
+}
+
+.secondary {
+  background:#ffffff18;
+  color:white;
+  border:1px solid #ffffff30;
+}
+
+.wide {
+  width:100%;
+}
+
+.small {
+  font-size:12px;
+  color:#aaa;
+  line-height:1.6;
+}
+
+.status {
+  margin-top:15px;
+  font-size:13px;
+  color:#ccc;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+}
+
+#storyArea {
+  height:100%;
+  display:none;
+}
+
+.story {
+  width:100%;
+  height:100%;
+  min-height:0;
+  display:none;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  padding:35px 6vw 85px;
+  position:relative;
+  overflow-y:auto;
+  overflow-x:hidden;
+  isolation:isolate;
+}
+
+.story.active {
+  display:flex;
+  animation:appear .4s ease;
+}
+
+.story::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-2;
+  background:var(--gradient);
+}
+
+.story::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background:linear-gradient(180deg,#00000015,#00000045);
+}
+
+.s1 {--gradient:linear-gradient(135deg,#f36c35,#e83272,#8d35ac)}
+.s2 {--gradient:linear-gradient(135deg,#173e83,#346cce,#6a42b6)}
+.s3 {--gradient:linear-gradient(135deg,#dc326b,#792e9b,#29215d)}
+.s4 {--gradient:linear-gradient(135deg,#0c7154,#1caa72,#a3bd36)}
+.s5 {--gradient:linear-gradient(135deg,#4932a3,#9146c7,#d54e91)}
+.s6 {--gradient:linear-gradient(135deg,#c45a25,#e4a62c,#e04b55)}
+.s7 {--gradient:linear-gradient(135deg,#102c43,#185b70,#36a99c)}
+.s8 {--gradient:linear-gradient(135deg,#742a86,#b93f9d,#e86c64)}
+.s9 {--gradient:linear-gradient(135deg,#29215d,#5646b2,#a55ed2)}
+
+.eyebrow {
+  font-size:13px;
+  letter-spacing:4px;
+  font-weight:900;
+  text-transform:uppercase;
+  margin-bottom:20px;
+}
+
+.big {
+  font-size:clamp(55px,12vw,125px);
+  line-height:.95;
+  letter-spacing:-6px;
+  font-weight:1000;
+  overflow-wrap:anywhere;
+  max-width:100%;
+}
+
+.medium {
+  font-size:clamp(35px,8vw,75px);
+  line-height:1;
+  font-weight:1000;
+  letter-spacing:-3px;
+}
+
+.description {
+  max-width:650px;
+  font-size:clamp(15px,2.5vw,21px);
+  line-height:1.6;
+  margin-top:20px;
+}
+
+.cover {
+  width:min(62vw,310px);
+  aspect-ratio:1;
+  object-fit:cover;
+  border-radius:20px;
+  box-shadow:0 20px 55px #0005;
+  margin:20px auto;
+  background:#ffffff20;
+}
+
+.cover.smallcover {
+  width:95px;
+  border-radius:12px;
+  margin:0;
+}
+
+.artist-card {
+  width:min(100%,540px);
+  display:flex;
+  align-items:center;
+  gap:20px;
+  background:#00000028;
+  border:1px solid #ffffff30;
+  padding:15px;
+  border-radius:18px;
+  margin-top:25px;
+  text-align:left;
+}
+
+.artist-card img {
+  width:105px;
+  height:105px;
+  object-fit:cover;
+  border-radius:50%;
+  background:#ffffff20;
+}
+
+.artist-card .name {
+  font-size:clamp(19px,4vw,29px);
+  font-weight:900;
+  overflow-wrap:anywhere;
+}
+
+.track-list {
+  width:min(100%,650px);
+  margin-top:20px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+
+.track {
+  display:flex;
+  align-items:center;
+  gap:13px;
+  padding:12px;
+  background:#00000025;
+  border-radius:13px;
+  text-align:left;
+  min-width:0;
+}
+
+.track-info {
+  flex:1;
+  min-width:0;
+}
+
+.track-info strong,.track-info span {
+  display:block;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+.track-info span {
+  font-size:13px;
+  opacity:.75;
+  margin-top:5px;
+}
+
+.rank {
+  font-size:25px;
+  font-weight:1000;
+}
+
+.stats-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;
+  width:min(100%,650px);
+  margin-top:25px;
+}
+
+.stat {
+  background:#00000027;
+  padding:23px 15px;
+  border-radius:18px;
+  text-align:left;
+  min-width:0;
+}
+
+.stat strong {
+  font-size:clamp(28px,6vw,52px);
+  display:block;
+  font-weight:1000;
+  overflow-wrap:anywhere;
+}
+
+.stat span {
+  font-size:12px;
+  opacity:.8;
+  letter-spacing:1px;
+}
+
+.story-nav {
+  position:absolute;
+  z-index:10;
+  bottom:20px;
+  left:0;
+  right:0;
+  display:flex;
+  justify-content:center;
+  gap:12px;
+  pointer-events:none;
+}
+
+.story-nav button {
+  pointer-events:auto;
+  width:48px;
+  height:48px;
+  border:1px solid #ffffff50;
+  border-radius:50%;
+  background:#00000050;
+  color:white;
+  font-size:22px;
+}
+
+.progress {
+  position:absolute;
+  z-index:20;
+  top:12px;
+  left:15px;
+  right:15px;
+  display:flex;
+  gap:5px;
+}
+
+.progress span {
+  height:4px;
+  background:#ffffff55;
+  flex:1;
+  border-radius:10px;
+  overflow:hidden;
+}
+
+.progress span.done {
+  background:white;
+}
+
+.footer {
+  font-size:11px;
+  opacity:.65;
+  margin-top:25px;
+}
+
+#loading {
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:100;
+  background:#101010ed;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  flex-direction:column;
+  gap:15px;
+}
+
+.spinner {
+  width:45px;
+  height:45px;
+  border:4px solid #ffffff30;
+  border-top-color:var(--green);
+  border-radius:50%;
+  animation:spin .8s linear infinite;
+}
+
+@keyframes spin {
+  to {transform:rotate(360deg)}
+}
+
+.hidden {
+  display:none!important;
+}
+
+@media(max-width:600px) {
+  .screen {padding:25px 20px}
+  .story {padding:45px 20px 85px}
+  .big {letter-spacing:-3px}
+  .medium {letter-spacing:-2px}
+  .cover {width:min(65vw,250px)}
+  .artist-card img {width:80px;height:80px}
+  .stats-grid {gap:9px}
+  .stat {padding:17px 12px}
+}
+
+@media(min-width:900px) {
+  .story {padding-left:15vw;padding-right:15vw}
+}
+</style>
+</head>
+
+<body>
+
+<div id="app">
+
+<!-- SETUP -->
+
+<section class="screen setup active center" id="setup">
+
+  <div>
+    <div class="logo">Spotify<span>Wrapped</span></div>
+    <h2 style="font-size:clamp(22px,4vw,35px)">Your music. Your story.</h2>
+    <p class="subtitle">
+      Discover your personal music universe.<br>
+      Powered by your Spotify listening data.
+    </p>
+  </div>
+
+  <div class="panel">
+
+    <h2 style="margin-top:0">Connect Spotify</h2>
+
+    <div class="field">
+      <label>SPOTIFY CLIENT ID</label>
+      <input id="clientId" placeholder="Masukkan Client ID">
+    </div>
+
+    <div class="field">
+      <label>REDIRECT URI</label>
+      <input id="redirectUri" placeholder="http://127.0.0.1:8080/">
+    </div>
+
+    <div class="field">
+      <label>TAHUN WRAPPED</label>
+      <input id="year" type="number" value="2026" min="2009" max="2100">
+    </div>
+
+    <button class="btn primary wide" id="connectBtn">
+      Connect with Spotify
+    </button>
+
+    <div style="text-align:center;margin:16px 0;color:#777">OR</div>
+
+    <label class="btn secondary wide" style="display:block;text-align:center">
+      Upload Spotify Extended History
+      <input id="historyFiles" type="file" accept=".json,application/json" multiple hidden>
+    </label>
+
+    <p class="small">
+      Upload file JSON dari Spotify Extended Streaming History.
+      File diproses di browser dan tidak dikirim ke server ini.
+    </p>
+
+    <button class="btn secondary wide" id="generateBtn">
+      Generate Wrapped
+    </button>
+
+    <div class="status" id="status">
+      Belum terhubung.
+    </div>
+
+  </div>
+
+  <p class="footer">Unofficial personal project • Spotify data attribution</p>
+</section>
+
+
+<!-- STORIES -->
+
+<div id="storyArea">
+
+  <div class="progress" id="progress"></div>
+
+  <section class="story s1" data-story>
+    <div class="eyebrow">YOUR MUSIC STORY</div>
+    <div class="big">YOUR<br>WRAPPED.</div>
+    <p class="description" id="introText">
+      Your year, told through music.
+    </p>
+    <div class="footer">SCROLL OR TAP TO CONTINUE</div>
+  </section>
+
+  <section class="story s2" data-story>
+    <div class="eyebrow">YOUR LISTENING TIME</div>
+    <div class="big" id="minutes">0</div>
+    <div class="medium">MINUTES</div>
+    <p class="description" id="minutesText">
+      Every minute had its own soundtrack.
+    </p>
+  </section>
+
+  <section class="story s3" data-story>
+    <div class="eyebrow">YOUR TOP ARTIST</div>
+    <img class="cover" id="artistImage" alt="Top artist">
+    <div class="medium" id="topArtist">Unknown</div>
+    <p class="description">
+      This artist was part of your story.
+    </p>
+  </section>
+
+  <section class="story s4" data-story>
+    <div class="eyebrow">YOUR TOP SONG</div>
+    <img class="cover" id="songImage" alt="Top song">
+    <div class="medium" id="topSong">Unknown</div>
+    <p class="description" id="songArtist">Unknown artist</p>
+  </section>
+
+  <section class="story s5" data-story>
+    <div class="eyebrow">YOUR TOP 5 SONGS</div>
+    <div class="medium">ON REPEAT.</div>
+    <div class="track-list" id="topTracks"></div>
+  </section>
+
+  <section class="story s6" data-story>
+    <div class="eyebrow">YOUR TOP ARTISTS</div>
+    <div class="medium">THE LINEUP.</div>
+    <div class="track-list" id="topArtists"></div>
+  </section>
+
+  <section class="story s7" data-story>
+    <div class="eyebrow">YOUR MUSIC UNIVERSE</div>
+    <div class="medium">BY THE NUMBERS.</div>
+    <div class="stats-grid">
+      <div class="stat">
+        <strong id="playCount">0</strong>
+        <span>PLAY EVENTS</span>
+      </div>
+      <div class="stat">
+        <strong id="uniqueTracks">0</strong>
+        <span>UNIQUE SONGS</span>
+      </div>
+      <div class="stat">
+        <strong id="uniqueArtists">0</strong>
+        <span>UNIQUE ARTISTS</span>
+      </div>
+      <div class="stat">
+        <strong id="hours">0</strong>
+        <span>LISTENING HOURS</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="story s8" data-story>
+    <div class="eyebrow">YOUR MUSICAL IDENTITY</div>
+    <div class="big" id="identity">MUSIC<br>LOVER.</div>
+    <p class="description" id="identityText">
+      Your music says a lot about you.
+    </p>
+  </section>
+
+  <section class="story s9" data-story>
+    <div class="eyebrow">THAT'S YOUR YEAR</div>
+    <div class="big">THANK<br>YOU.</div>
+    <p class="description">
+      Your music. Your memories. Your story.
+    </p>
+    <button class="btn primary" onclick="restart()">Replay Wrapped ↻</button>
+    <p class="footer">Unofficial Spotify Wrapped-style recap. Data supplied by Spotify and your personal export.</p>
+  </section>
+
+  <div class="story-nav">
+    <button id="prevBtn" aria-label="Previous">‹</button>
+    <button id="nextBtn" aria-label="Next">›</button>
+  </div>
+
+</div>
+
+</div>
+
+<div id="loading">
+  <div class="spinner"></div>
+  <strong id="loadingText">Preparing your music story...</strong>
+</div>
+
+<script>
+"use strict";
+
+/* =========================================
+   SPOTIFY WRAPPED - PERSONAL EDITION
+   OAuth PKCE + Spotify API + JSON EXPORT
+========================================= */
+
+const API = "https://api.spotify.com/v1";
+
+const $ = id => document.getElementById(id);
+
+let accessToken = "";
+let currentSlide = 0;
+let exportTracks = [];
+let apiArtists = [];
+let apiTracks = [];
+let recentTracks = [];
+let userProfile = null;
+let stories = [];
+let selectedYear = 2026;
+
+const scopes = [
+  "user-read-private",
+  "user-read-email",
+  "user-top-read",
+  "user-read-recently-played"
+].join(" ");
+
+function setStatus(message) {
+  $("status").textContent = message;
+}
+
+function setLoading(show, message="Preparing your music story...") {
+  $("loading").style.display = show ? "flex" : "none";
+  $("loadingText").textContent = message;
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[c]);
+}
+
+function imageOf(item) {
+  return item?.images?.[0]?.url ||
+    item?.album?.images?.[0]?.url ||
+    "";
+}
+
+function artistNames(track) {
+  return (track?.artists || [])
+    .map(a => a.name)
+    .join(", ");
+}
+
+function unique(items) {
+  return [...new Set(items.filter(Boolean))];
+}
+
+function formatNumber(number) {
+  return Number(number || 0).toLocaleString("id-ID");
+}
+
+function showError(error) {
+  console.error(error);
+  setStatus(error.message || "Terjadi kesalahan.");
+  setLoading(false);
+}
+
+
+/* =========================================
+   OAUTH PKCE
+========================================= */
+
+function randomString(length=64) {
+  const chars =
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~";
+
+  const values = crypto.getRandomValues(new Uint8Array(length));
+
+  return Array.from(values, v => chars[v % chars.length]).join("");
+}
+
+async function sha256(plain) {
+  const encoder = new TextEncoder();
+  const data = encoder.encode(plain);
+  return await crypto.subtle.digest("SHA-256", data);
+}
+
+function base64url(buffer) {
+  return btoa(String.fromCharCode(...new Uint8Array(buffer)))
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
+}
+
+async function connectSpotify() {
+  const clientId = $("clientId").value.trim();
+  const redirectUri = $("redirectUri").value.trim();
+
+  if (!clientId || !redirectUri) {
+    setStatus("Isi Client ID dan Redirect URI terlebih dahulu.");
+    return;
+  }
+
+  if (!window.crypto?.subtle) {
+    setStatus("Browser memerlukan HTTPS atau localhost untuk keamanan PKCE.");
+    return;
+  }
+
+  try {
+    const verifier = randomString(64);
+    const challenge = base64url(await sha256(verifier));
+    const state = randomString(20);
+
+    sessionStorage.setItem("spotify_verifier", verifier);
+    sessionStorage.setItem("spotify_state", state);
+    sessionStorage.setItem("spotify_client", clientId);
+    sessionStorage.setItem("spotify_redirect", redirectUri);
+
+    const params = new URLSearchParams({
+      client_id: clientId,
+      response_type: "code",
+      redirect_uri: redirectUri,
+      scope: scopes,
+      state,
+      code_challenge_method: "S256",
+      code_challenge: challenge
+    });
+
+    window.location.href =
+      "https://accounts.spotify.com/authorize?" + params.toString();
+
+  } catch (error) {
+    showError(error);
+  }
+}
+
+async function handleCallback() {
+  const params = new URLSearchParams(location.search);
+
+  const code = params.get("code");
+  const state = params.get("state");
+  const authError = params.get("error");
+
+  if (authError) {
+    setStatus("Login dibatalkan: " + authError);
+    history.replaceState({}, "", location.pathname);
+    return;
+  }
+
+  if (!code) return;
+
+  const savedState = sessionStorage.getItem("spotify_state");
+  const verifier = sessionStorage.getItem("spotify_verifier");
+  const clientId = sessionStorage.getItem("spotify_client");
+  const redirectUri = sessionStorage.getItem("spotify_redirect");
+
+  if (!savedState || state !== savedState || !verifier || !clientId || !redirectUri) {
+    setStatus("OAuth state tidak cocok. Silakan login ulang.");
+    history.replaceState({}, "", location.pathname);
+    return;
+  }
+
+  try {
+    setLoading(true, "Connecting your Spotify account...");
+
+    const response = await fetch("https://accounts.spotify.com/api/token", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded"
+      },
+      body: new URLSearchParams({
+        client_id: clientId,
+        grant_type: "authorization_code",
+        code,
+        redirect_uri: redirectUri,
+        code_verifier: verifier
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error_description || data.error || "Token gagal diperoleh.");
+    }
+
+    accessToken = data.access_token;
+
+    sessionStorage.setItem("spotify_access_token", accessToken);
+    sessionStorage.setItem("spotify_expires", String(Date.now() + data.expires_in * 1000));
+
+    history.replaceState({}, "", location.pathname);
+
+    sessionStorage.removeItem("spotify_verifier");
+    sessionStorage.removeItem("spotify_state");
+
+    setStatus("Spotify berhasil terhubung!");
+
+    await fetchSpotifyData();
+
+  } catch (error) {
+    showError(error);
+  } finally {
+    setLoading(false);
+  }
+}
+
+
+/* =========================================
+   API REQUESTS
+========================================= */
+
+async function apiRequest(path) {
+  const response = await fetch(API + path, {
+    headers: {
+      Authorization: "Bearer " + accessToken
+    }
+  });
+
+  if (response.status === 401) {
+    sessionStorage.removeItem("spotify_access_token");
+    throw new Error("Token kedaluwarsa. Silakan login Spotify kembali.");
+  }
+
+  if (response.status === 403) {
+    throw new Error("Spotify menolak akses. Periksa izin aplikasi dan akun.");
+  }
+
+  if (response.status === 429) {
+    throw new Error("Spotify membatasi permintaan. Tunggu sebentar lalu coba lagi.");
+  }
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error?.message || "Spotify API request gagal.");
+  }
+
+  return data;
+}
+
+async function fetchSpotifyData() {
+  if (!accessToken) {
+    throw new Error("Belum ada akses Spotify.");
+  }
+
+  setLoading(true, "Collecting your Spotify data...");
+
+  try {
+    const [profile, artistsShort, tracksShort, artistsLong, tracksLong, recent] =
+      await Promise.all([
+        apiRequest("/me"),
+        apiRequest("/me/top/artists?time_range=short_term&limit=10"),
+        apiRequest("/me/top/tracks?time_range=short_term&limit=10"),
+        apiRequest("/me/top/artists?time_range=long_term&limit=10"),
+        apiRequest("/me/top/tracks?time_range=long_term&limit=10"),
+        apiRequest("/me/player/recently-played?limit=50")
+      ]);
+
+    userProfile = profile;
+
+    // Gabungkan rentang top items untuk menambah variasi.
+    apiArtists = mergeItems(
+      artistsShort.items || [],
+      artistsLong.items || []
+    );
+
+    apiTracks = mergeItems(
+      tracksShort.items || [],
+      tracksLong.items || []
+    );
+
+    recentTracks = recent.items || [];
+
+    setStatus("Data Spotify berhasil diambil.");
+
+    generateWrapped();
+
+  } catch (error) {
+    showError(error);
+  } finally {
+    setLoading(false);
+  }
+}
+
+function mergeItems(a, b) {
+  const map = new Map();
+
+  [...a, ...b].forEach(item => {
+    if (!map.has(item.id)) map.set(item.id, item);
+  });
+
+  return [...map.values()];
+}
+
+
+/* =========================================
+   EXTENDED STREAMING HISTORY IMPORT
+========================================= */
+
+$("historyFiles").addEventListener("change", async event => {
+  const files = [...event.target.files];
+
+  if (!files.length) return;
